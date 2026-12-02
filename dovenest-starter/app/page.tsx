@@ -34,6 +34,9 @@ const categories = ["全部", "短篇", "奇幻", "懸疑", "怪談", "日常"];
 export default function Home() {
   const { user, loading } = useAuth();
   const [page, setPage] = useState("home");
+  const [profileTab, setProfileTab] = useState("works");
+  const [following, setFollowing] = useState(false);
+  const [penpalSent, setPenpalSent] = useState(false);
   const [stories, setStories] = useState<Story[]>(samples);
   const [drafts, setDrafts] = useState<Story[]>([]);
   const [myPublishedStories, setMyPublishedStories] = useState<Story[]>([]);
@@ -252,9 +255,9 @@ export default function Home() {
         <span className="brand-bird">🕊</span><span><b>鳩巢</b><small>DOVENEST</small></span>
       </button>
       <nav>
-        {["home", "read", "write", "authors"].map((p, i) =>
+        {["home", "read", "write", "authors", "member"].map((p, i) =>
           <button key={p} className={page === p ? "nav-active" : ""} onClick={() => { setPage(p); setSelected(null); }}>
-            {["首頁", "閱讀", "創作", "我的作品"][i]}
+            {["首頁", "閱讀", "創作", "我的作品", "會員頁"][i]}
           </button>)}
       </nav>
       <div className="account">
@@ -318,6 +321,49 @@ export default function Home() {
             <div className="draft-list">{drafts.map(d => <div className="draft-item" key={d.id}><div className="draft-info"><b>{d.title}</b><small>{d.category} · 最近保存：{d.updatedAt ? new Date(d.updatedAt).toLocaleString() : "剛剛"}</small><p>{d.description || "尚未填寫簡介"}</p></div><div className="draft-actions"><button className="small-outline" onClick={() => editStory(d)}>繼續編輯</button><button className="small-outline" onClick={() => deleteOwnedStory(d)}>刪除</button></div></div>)}
             </div>}
         </>}
+      </section>}
+
+      {page === "member" && <section className="page-section member-page">
+        <p className="eyebrow">MEMBER PROFILE</p>
+        <div className="member-hero">
+          <div className="member-avatar">🕊</div>
+          <div className="member-main">
+            <span className="member-label">鳩巢會員</span>
+            <h1>紙上旅人</h1>
+            <p>把沒說完的故事，留在這裡。</p>
+            <div className="member-meta"><span>加入於 2026 年 8 月</span><span>公開作品 3</span></div>
+          </div>
+          <div className="member-actions">
+            <button className={following ? "primary" : "secondary"} onClick={() => setFollowing(!following)}>{following ? "已追蹤" : "追蹤會員"}</button>
+            <button className="secondary" onClick={() => setPenpalSent(!penpalSent)}>{penpalSent ? "已送出邀請" : "筆友邀請"}</button>
+          </div>
+        </div>
+        <div className="member-tabs">
+          <button className={profileTab === "works" ? "member-tab-active" : ""} onClick={() => setProfileTab("works")}>作品 <span>3</span></button>
+          <button className={profileTab === "favorites" ? "member-tab-active" : ""} onClick={() => setProfileTab("favorites")}>收藏</button>
+          <button className={profileTab === "about" ? "member-tab-active" : ""} onClick={() => setProfileTab("about")}>關於</button>
+        </div>
+        {profileTab === "works" && <>
+          <div className="member-section-heading"><h2>公開作品</h2><span>03 STORIES</span></div>
+          <div className="story-grid">
+            {[
+              { id: "profile-1", title: "雨停之前", author: "紙上旅人", category: "短篇", description: "有些等待，並不是為了等到答案。", content: "雨停了，信卻還沒有寄出。", createdAt: 3 },
+              { id: "profile-2", title: "無聲的房間", author: "紙上旅人", category: "日常", description: "一個人住久了，連沉默也有了形狀。", content: "房間裡很安靜。", createdAt: 2 },
+              { id: "profile-3", title: "候鳥沒有地址", author: "紙上旅人", category: "奇幻", description: "牠一直飛，卻不知道哪裡才算抵達。", content: "候鳥沒有地址。", createdAt: 1 }
+            ].map(story => <StoryCard key={story.id} story={story} onOpen={setSelected} />)}
+          </div>
+        </>}
+        {profileTab === "favorites" && <>
+          <div className="member-section-heading"><h2>收藏的故事</h2><span>COLLECTION</span></div>
+          <div className="story-grid">{samples.slice(1).map(story => <StoryCard key={story.id} story={story} onOpen={setSelected} />)}</div>
+        </>}
+        {profileTab === "about" && <div className="member-about">
+          <h2>關於紙上旅人</h2>
+          <p>喜歡寫下那些沒有被說出口的事。</p>
+          <p>有時候是故事，有時候只是某個還沒找到答案的問題。</p>
+          <div className="member-about-note">「希望每一段文字，都能在某個地方被好好讀完。」</div>
+        </div>}
+        <p className="member-demo-note">這是鳩巢會員頁的展示資料，追蹤與筆友邀請目前僅供介面預覽。</p>
       </section>}
     </>}
     <footer><div>🕊</div><b>鳩 巢</b><small>DOVENEST · A HOME FOR STORIES</small><p>讓每一個故事，都能找到自己的歸處。</p></footer>
