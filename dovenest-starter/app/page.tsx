@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, onSnapshot, query, updateDoc, where } from "firebase/firestore";
 import { db, signInWithGoogle, signOutUser, useAuth } from "./firebase";
-import NovelDetail from "./NovelDetail";
 
 type Story = {
   id: string;
@@ -27,10 +26,7 @@ const samples: Story[] = [
     content: "那天晚上，我第一次發現自己的影子不見了。", createdAt: 2, status: "published" },
   { id: "sample-3", title: "遠方的鳥", author: "匿名", category: "奇幻",
     description: "一隻無法飛翔的鳥，與一個不願離開故鄉的人。",
-    content: "牠說牠想去看看海。我說，我也一樣。", createdAt: 3, status: "published" },
-  { id: "sample-4", title: "雨停之前", author: "白色信箋", category: "日常",
-    description: "有些人等待雨停，有些人早已忘記晴天。",
-    content: "雨是在放學後開始下的。那時候，我還相信只要等一等，所有事情都會好起來。", createdAt: 4, status: "published" }
+    content: "牠說牠想去看看海。我說，我也一樣。", createdAt: 3, status: "published" }
 ];
 
 const categories = ["全部", "短篇", "奇幻", "懸疑", "怪談", "日常"];
@@ -270,7 +266,13 @@ export default function Home() {
 
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice("")}>×</button></div>}
 
-    {selected ? <NovelDetail story={selected} onBack={() => setSelected(null)} onInteraction={(action) => setNotice(user ? `${action}功能目前尚未連接資料庫。` : `登入後才能${action}作品。`)} /> : <>
+    {selected ? <section className="reader">
+      <button className="back-link" onClick={() => setSelected(null)}>← 返回書架</button>
+      <div className="book-cover"><span>🕊</span><b>{selected.title}</b><small>{selected.category}</small></div>
+      <h1>{selected.title}</h1><p className="muted">作者：{selected.author}</p>
+      <p className="description">{selected.description}</p>
+      <article className="story-body">{selected.content}</article>
+    </section> : <>
       {page === "home" && <section>
         <div className="hero">
           <div><p className="eyebrow">A HOME FOR EVERY STORY</p><h1>讓故事，<br/>有個棲身之處。</h1>
